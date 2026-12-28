@@ -14,7 +14,13 @@ import (
 
 func appWithItems(t *testing.T, read ...bool) (*App, *store.Feed) {
 	t.Helper()
-	test.NewTempApp(t)
+	a := test.NewTempApp(t)
+	// Use the Stillwater theme so the custom card sizes (stillwaterCardTitle,
+	// stillwaterCardBody) resolve. Under Fyne's default test theme they read as
+	// 0, and laying out a card's title label at a zero text size trips a
+	// slice-bounds underflow in Fyne v2.8.5's RichText word-wrap
+	// (panic in howManyRunesFit). demo_test sets the theme for the same reason.
+	a.Settings().SetTheme(Theme{})
 	s, _ := store.Load(t.TempDir())
 	now := time.Now()
 	f := s.Add(&store.Feed{URL: "https://a.example/feed", Title: "Alpha"}, now)
