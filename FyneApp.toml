@@ -1,0 +1,8 @@
+Website = "https://github.com/heyjdp/stillwater"
+
+[Details]
+  Icon = "Icon.png"
+  Name = "Stillwater"
+  ID = "io.github.heyjdp.stillwater"
+  Version = "0.1.0"
+  Build = 1

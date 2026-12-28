@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Stillwater
+GenericName=Feed Reader
+Comment=A calm desktop feed reader
+Exec=stillwater
+Icon=stillwater
+Terminal=false
+Categories=Network;News;Feed;
+Keywords=rss;atom;feed;news;reader;

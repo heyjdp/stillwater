@@ -1,0 +1,77 @@
+# golangci-lint v2 configuration.
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  # The standard set (errcheck, govet, ineffassign, staticcheck, unused) plus
+  # linters that catch correctness and security bugs, not an enable-all of
+  # 100+ mostly-stylistic linters that is unmaintainable as a CI gate.
+  default: standard
+  enable:
+    - bodyclose
+    - dupl
+    - errorlint
+    - gocritic
+    - gosec
+    - misspell
+    - nilerr
+    - nolintlint
+    - revive
+    - unconvert
+    - unparam
+  settings:
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment # struct layout churn for no measurable gain here
+        - shadow # flags idiomatic `if err := ...` re-declarations
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - performance
+    nolintlint:
+      # Every //nolint names its linter and says why; one that no longer
+      # suppresses anything is reported, so dead suppressions don't pile up.
+      require-specific: true
+      require-explanation: true
+      allow-unused: false
+    gosec:
+      excludes:
+        - G115 # integer overflow conversions: accepted in known-safe contexts
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+          - errcheck
+          - dupl
+      # Stillwater is a feed reader: fetching a URL the user subscribed to is
+      # the whole point, so the "HTTP request with a variable URL" finding is
+      # expected here. The client caps body size and sets a timeout.
+      - path: internal/fetch/
+        linters: [gosec]
+        text: "G107"
+      # cache, store, fetch, reader and ui read and write only the app's own
+      # files: state.json and feeds.json (fixed names under the Fyne storage / OS
+      # config dirs), cache files named by a hash of the URL ([0-9a-f] only, owned
+      # by internal/cache), and the cache's fixed-name image placeholder. None of
+      # these paths is user-controlled, so the file-inclusion findings cannot be
+      # path traversal.
+      - path: internal/(cache|store|fetch|reader|ui)/
+        linters: [gosec]
+        text: "G304"
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      module-path: github.com/heyjdp/stillwater
+      extra:
+        group-params: true
+    goimports:
+      local-prefixes:
+        - github.com/heyjdp/stillwater
