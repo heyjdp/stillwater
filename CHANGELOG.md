@@ -60,5 +60,4 @@ The first release: a calm desktop feed reader built with Go and Fyne.
 - **Packaging.** An ad-hoc-signed `Stillwater.app` for macOS and an AppImage for Linux, with a multi-OS CI pipeline (lint, race tests, vulnerability scan, builds) and a tag-driven release.
 
 [Unreleased]: https://github.com/heyjdp/stillwater/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/heyjdp/stillwater/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/heyjdp/stillwater/releases/tag/v0.1.0
+[0.2.0]: https://github.com/heyjdp/stillwater/releases/tag/v0.2.0
