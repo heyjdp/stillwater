@@ -5,10 +5,7 @@ All notable changes to Stillwater are documented here. The format follows
 
 ## [Unreleased]
 
-### Added
-- **About dialog.** Help ▸ About — and, on macOS, the "About Stillwater" application-menu item — shows the version, commit and build time, and the Go, platform and Fyne versions, with buttons to copy the details or open a pre-filled bug report. The details carry no feed URLs or other personal data.
-
-## [0.1.0] - 2026-12-28
+## [0.2.0] - 2026-12-29
 
 ### Changed
 - **The reader shows text first and streams images in, and stays smoothly scrollable while it does.** A long, picture-heavy page used to lock up — the whole article was one block, so each arriving image forced it to re-wrap all the text and re-decode every image on the UI thread, freezing the scroll and spinning a beachball. The reader is now a column of blocks with each image on its own, so a downloaded image refreshes only its own block: the text never re-lays-out and no other image is touched. The article's text appears as soon as the page is converted, each image shows a faint placeholder, and the real pictures download off the UI thread one at a time and fill in top to bottom — scrolling stays responsive throughout. Leaving the reader cancels any images still loading.
@@ -30,6 +27,7 @@ All notable changes to Stillwater are documented here. The format follows
 - _Internal (no behaviour change):_ the card grid's `{all | feed | category}` state — the selection, its self-repair when a chosen category loses its last feed, and the mapping to the store query/title/error note — moved out of `app.go`'s fields and `Reload` into a small, directly-tested `selection` type (`internal/ui/selection.go`).
 
 ### Added
+- **About dialog.** Help ▸ About — and, on macOS, the "About Stillwater" application-menu item — shows the version, commit and build time, and the Go, platform and Fyne versions, with buttons to copy the details or open a pre-filled bug report. The details carry no feed URLs or other personal data.
 - **Drag a feed between categories.** Drag a feed icon in the rail and drop it on another category's section; the category it will land in is highlighted as you go. The feed's category is updated and saved (to both `state.json` and the portable `feeds.json`). Drop it on "Uncategorised" to clear its category.
 - **Click a category name to see all its feeds.** Tapping a category heading in the rail fills the card grid with the posts from every feed in that category (newest first), not just one feed. The selected category's heading is highlighted; "All feeds" or any single feed clears it.
 - **Rename a category from its heading.** Right-click (or two-finger tap) a category heading in the rail for a **Rename category…** menu; every feed in it moves to the new name, saved to `state.json` and the portable `feeds.json`. (A feed's own icon menu holds only **Remove feed** — a feed's name is a first-class label, and its category is changed by dragging it.)
@@ -61,5 +59,6 @@ The first release: a calm desktop feed reader built with Go and Fyne.
 - **Look.** A Material 3 structure with the Stillwater palette (a tonal-spot scheme generated from the source colour #3E7A80, a muted deep teal), light and dark following the OS, and the Roboto / Roboto Mono typefaces.
 - **Packaging.** An ad-hoc-signed `Stillwater.app` for macOS and an AppImage for Linux, with a multi-OS CI pipeline (lint, race tests, vulnerability scan, builds) and a tag-driven release.
 
-[Unreleased]: https://github.com/heyjdp/stillwater/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/heyjdp/stillwater/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/heyjdp/stillwater/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/heyjdp/stillwater/releases/tag/v0.1.0
