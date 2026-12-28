@@ -169,7 +169,12 @@ Regenerate screenshots headlessly: `make screenshots` (runs `SHOTS_DIR=$PWD/out 
   Material 3 scheme incl. the container roles `colorPrimaryCont`/`colorSecondaryCont` used for rail
   active indicators and chips, Roboto, type scale), `selection.go` (the `selection` type — the
   `{all|feed|category}` state machine, the vanished-category self-repair, and the state→query/title/errNote
-  mapping, tested directly), `fonts/` (embedded Roboto TTFs + OFL licence),
+  mapping, tested directly),
+  `about.go` (the **About dialog** — `readBuildDetails`/`buildDetails.String`/`issueURL` (pure, window-free) gather
+  version, commit, build time and the Go/platform/Fyne versions from `debug.BuildInfo`; `showAbout` presents them with
+  copy-details and report-a-bug buttons, wired into a **Help** menu whose "About" item macOS promotes to the
+  application menu's "About Stillwater"; `App.Version` is set from `main.version`),
+  `fonts/` (embedded Roboto TTFs + OFL licence),
   `demo_test.go` (fake sites + screenshots).
 - Project scaffolding: `Makefile`, `.golangci.yml`, `.lefthook.yml`, `.github/` (CI + Dependabot),
   `packaging/` (macOS .app, Linux AppImage, release-notes), `DESIGN.md`, `GLOSSARY.md`, `CHANGELOG.md`, `LICENSE`.

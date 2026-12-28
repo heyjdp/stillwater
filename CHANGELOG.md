@@ -5,6 +5,9 @@ All notable changes to Stillwater are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **About dialog.** Help ▸ About — and, on macOS, the "About Stillwater" application-menu item — shows the version, commit and build time, and the Go, platform and Fyne versions, with buttons to copy the details or open a pre-filled bug report. The details carry no feed URLs or other personal data.
+
 ## [0.1.0] - 2026-12-28
 
 ### Changed

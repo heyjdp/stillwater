@@ -57,6 +57,10 @@ type App struct {
 	// default, so tests do no file I/O.
 	Feeds *feedsfile.File
 
+	// Version is the build's version (main.version, via -ldflags), shown in the
+	// About dialog. Empty reads as "dev".
+	Version string
+
 	sel  selection // what the grid shows: all feeds, one feed, or one category
 	rail *rail
 	grid *cardGrid
@@ -139,8 +143,10 @@ func (u *App) onKey(k *fyne.KeyEvent) {
 	u.grid.onKey(k)
 }
 
-// installMenu adds the main menu: Add Feed (⌘N) and Refresh (⌘R). On macOS
-// Fyne supplies the application menu (About, Quit) itself; this adds to it.
+// installMenu adds the main menu: a Feeds menu (Add Feed ⌘N, Refresh ⌘R, OPML
+// import/export) and a Help menu (About, Report a Bug). On macOS Fyne also
+// supplies the application menu (Quit) itself, and promotes the item named
+// exactly "About" into it as "About Stillwater" (replacing the stock panel).
 func (u *App) installMenu() {
 	add := fyne.NewMenuItem("Add Feed…", u.ShowAddDialog)
 	add.Shortcut = &desktop.CustomShortcut{KeyName: fyne.KeyN, Modifier: fyne.KeyModifierShortcutDefault}
@@ -148,8 +154,11 @@ func (u *App) installMenu() {
 	refresh.Shortcut = &desktop.CustomShortcut{KeyName: fyne.KeyR, Modifier: fyne.KeyModifierShortcutDefault}
 	importOPML := fyne.NewMenuItem("Import OPML…", u.ImportOPML)
 	exportOPML := fyne.NewMenuItem("Export OPML…", u.ExportOPML)
+	about := fyne.NewMenuItem("About", u.showAbout)
+	reportBug := fyne.NewMenuItem("Report a Bug…", func() { u.openURL(issueURL(u.aboutDetails().String())) })
 	u.Win.SetMainMenu(fyne.NewMainMenu(
 		fyne.NewMenu("Feeds", add, refresh, fyne.NewMenuItemSeparator(), importOPML, exportOPML),
+		fyne.NewMenu("Help", about, reportBug),
 	))
 }
 
