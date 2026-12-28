@@ -1,8 +1,9 @@
 # CLAUDE.md: Stillwater, a calm desktop feed reader (Go + Fyne)
 
-You are picking this project up on a MacBook to build, run and polish it. The code was written
-and tested headlessly on Linux; it has **never been run against real feeds or on macOS**. Your first
-job is to build it, run it, and fix whatever real-world use turns up.
+This is Stillwater, a calm desktop feed reader you are here to run and polish. It builds and
+`make check` passes on both macOS and Linux (see "Set up and build" and "Verified so far" below),
+but it has **not yet been run against the owner's real feeds** — the standing job is to find and
+fix the parsing, icon and layout issues that only real-world use turns up.
 
 ## Product spec (from the owner; keep to it)
 - The app is **Stillwater**: a calm feed reader. Keep the UI quiet: no badges with counts, no
@@ -106,8 +107,8 @@ Regenerate screenshots headlessly: `make screenshots` (runs `SHOTS_DIR=$PWD/out 
   `setBrowserHeaders` sends a **desktop-browser `User-Agent`** plus `Accept`/`Accept-Language` (consts in
   fetch.go), because Cloudflare-fronted publishers 403 a bot-named UA. Some (The Atlantic) block non-browser
   clients by TLS fingerprint regardless of headers — see the Atlantic note in "Not yet done". `FetchCond`
-  does conditional GET (If-None-Match / If-Modified-Since → 304); it is the only feed-download entry point
-  (the old unconditional `Fetch` shim was deleted — it had no callers; pass `"", ""` for an unconditional GET).
+  does conditional GET (If-None-Match / If-Modified-Since → 304) and is the only feed-download entry point;
+  pass `"", ""` for an unconditional GET.
   Keep no personal data in headers.
 - `internal/cache/`: the **icon/image cache module** — `*cache.Cache` (`New`, `ImagePath`, `PutImage`,
   `PutIconPNG`, `PutIconSVG`, `Placeholder`). The one home for the on-disk layout (`icons/`, `images/`
@@ -256,7 +257,7 @@ Regenerate screenshots headlessly: `make screenshots` (runs `SHOTS_DIR=$PWD/out 
 - `make check` is green: `go vet`, `golangci-lint run` (0 issues), `go mod tidy -diff`/`verify`,
   `go test -race -shuffle=on`, `govulncheck` (no vulnerabilities), and the release-notes script test.
 - The end-to-end test discovers six fake sites, fetches Apple touch icons and a favicon.ico, checks rail
-  order, 180-word excerpts, and that the reader drops scripts, nav, hidden elements and footers.
+  order, 80-word excerpts (`fetch.ExcerptWords`), and that the reader drops scripts, nav, hidden elements and footers.
 - Screenshots of the grid, reader, single-feed view, add dialog and dark mode are in out/ (`make screenshots`).
 
 ## Done since the handoff
