@@ -5,6 +5,8 @@ All notable changes to Stillwater are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-28
+
 ### Changed
 - **The reader shows text first and streams images in, and stays smoothly scrollable while it does.** A long, picture-heavy page used to lock up — the whole article was one block, so each arriving image forced it to re-wrap all the text and re-decode every image on the UI thread, freezing the scroll and spinning a beachball. The reader is now a column of blocks with each image on its own, so a downloaded image refreshes only its own block: the text never re-lays-out and no other image is touched. The article's text appears as soon as the page is converted, each image shows a faint placeholder, and the real pictures download off the UI thread one at a time and fill in top to bottom — scrolling stays responsive throughout. Leaving the reader cancels any images still loading.
 - **Photo galleries read cleanly instead of looking broken.** Photo-essay pages (e.g. a Vogue wedding gallery with dozens of slides) mark each slide up as a list item, which used to render as bullet points beside full-width photos — and once the per-article image limit was hit, the remaining slides collapsed into a wall of bulleted "Photo: … / 57/98 / caption" text with no pictures. Galleries now render as a plain top-to-bottom run of photo + caption, the image limit was raised so a typical gallery shows in full, and any slides beyond the limit are dropped with a single quiet line pointing at "Open in browser" rather than dumped as orphaned captions.
