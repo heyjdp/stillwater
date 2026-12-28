@@ -33,8 +33,6 @@ func plain(segs []widget.RichTextSegment) string {
 			b.WriteString(plain(v.Items))
 		case *widget.HyperlinkSegment:
 			b.WriteString("[" + v.Text + "](" + v.URL.String() + ")")
-		case *linkSegment:
-			b.WriteString("[" + v.Text + "](" + v.URL.String() + ")")
 		default:
 			b.WriteString(s.Textual())
 		}
@@ -169,23 +167,27 @@ func TestConvertDropsTagDivChrome(t *testing.T) {
 	}
 }
 
-func TestLinksUseSteadyNonHoverSegment(t *testing.T) {
+// TestLinksUseWrappableHyperlinkSegment checks that a link renders as the stock
+// *widget.HyperlinkSegment. That concrete type matters: RichText word-wraps only
+// *TextSegment and *HyperlinkSegment, so a long link breaks across lines instead
+// of running off the side of the reader page (a custom wrapper type renders as
+// one atomic inline object that never wraps).
+func TestLinksUseWrappableHyperlinkSegment(t *testing.T) {
+	// A deliberately long link: if it did not wrap it would overflow the page.
 	const linkPage = `<!doctype html><html><head><title>L</title></head><body>
-<article><p>See <a href="/more">the details</a> here.</p></article></body></html>`
+<article><p>See <a href="/more/this/is/a/very/long/path/that/must/wrap/across/several/lines">the details page with a long visible label</a> here.</p></article></body></html>`
 	base, _ := url.Parse("https://example.net/post/")
 	p, err := Convert(linkPage, base, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var link *linkSegment
+	var link *widget.HyperlinkSegment
 	var walk func(segs []widget.RichTextSegment)
 	walk = func(segs []widget.RichTextSegment) {
 		for _, s := range segs {
 			switch v := s.(type) {
-			case *linkSegment:
-				link = v
 			case *widget.HyperlinkSegment:
-				t.Error("links should render as the steady (non-hover) segment, not the stock HyperlinkSegment")
+				link = v
 			case *widget.ParagraphSegment:
 				walk(v.Texts)
 			}
@@ -193,23 +195,14 @@ func TestLinksUseSteadyNonHoverSegment(t *testing.T) {
 	}
 	walk(p.Segments)
 	if link == nil {
-		t.Fatal("no link segment found")
+		t.Fatal("no *widget.HyperlinkSegment found; a link that is not this type will not wrap")
 	}
-	if link.URL == nil || link.URL.String() != "https://example.net/more" {
-		t.Fatalf("link URL = %v, want .../more", link.URL)
+	if link.URL == nil || link.URL.String() != "https://example.net/more/this/is/a/very/long/path/that/must/wrap/across/several/lines" {
+		t.Fatalf("link URL = %v, want the resolved long path", link.URL)
 	}
-	// Visual wraps a *steadyLink, and its hover hooks are inert (no panic, no state).
-	vis, ok := link.Visual().(*fyne.Container)
-	if !ok || len(vis.Objects) != 1 {
-		t.Fatalf("Visual should be a container with one object, got %T", link.Visual())
+	if !link.Inline() {
+		t.Error("a link inside a paragraph should be inline so it flows with the surrounding text")
 	}
-	sl, ok := vis.Objects[0].(*steadyLink)
-	if !ok {
-		t.Fatalf("link visual should be a *steadyLink, got %T", vis.Objects[0])
-	}
-	sl.MouseIn(nil)
-	sl.MouseMoved(nil)
-	sl.MouseOut() // must not panic; hover stays inert
 }
 
 func TestConvertCollectsImagesForLazyLoad(t *testing.T) {

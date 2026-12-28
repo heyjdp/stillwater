@@ -203,13 +203,14 @@ Regenerate screenshots headlessly: `make screenshots` (runs `SHOTS_DIR=$PWD/out 
   reader (`showGrid`) cancels in-flight loads via `App.readerCancel`, which cancels the context passed to
   `reader.Stream`. Keep the per-image download off the main thread and the segment mutation + refresh
   inside `fyne.Do`.
-- **Reader links don't react to hover.** `<a>` is rendered with htmlrt's `linkSegment`/`steadyLink` (a
-  `widget.Hyperlink` whose `MouseIn/MouseMoved/MouseOut` are no-ops) instead of `widget.HyperlinkSegment`,
-  because the stock widget underlined and re-measured its text on hover — under the reader's scaled theme
-  that changed the text size and disturbed line spacing. Tapping still opens the URL. `linkSegment` embeds
-  `widget.HyperlinkSegment` and reuses the same padding-cancelling layout (`unpadLayout`), so single-line
-  links look identical; it is not a `*widget.HyperlinkSegment`, so RichText treats it as an atomic inline
-  segment (a link that would wrap across lines is not split — fine for the short links in article prose).
+- **Reader links wrap across lines.** `<a>` is rendered as a stock `*widget.HyperlinkSegment` (htmlrt.go).
+  This concrete type matters: Fyne's RichText word-wraps only `*TextSegment` and `*HyperlinkSegment` (it
+  splits them in `updateRowBounds`), so a long link breaks across lines instead of running off the side of
+  the reader column. Any custom wrapper type is rendered as one atomic inline object that never wraps — the
+  earlier `linkSegment`/`steadyLink` workaround did exactly that and had to be dropped. (That workaround
+  existed to stop the hyperlink re-measuring its text on hover under the reader's scaled theme; in Fyne
+  v2.8.5 hover only toggles a 1px underline overlay — `MouseMoved` calls `BaseWidget.Refresh()`, not
+  `syncSegments`, so it no longer re-measures — so the stock widget is safe here.) Tapping opens the URL.
 - **Reader header alignment:** the site favicon and site name are each wrapped in `container.NewCenter` in an
   `HBox` so they sit on the same vertical centre line (HBox stretches children to the row height).
 - **GridWrap** sizes every cell from the template's MinSize; the card template (in `grid.go`'s `newGrid`)

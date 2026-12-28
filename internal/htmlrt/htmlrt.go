@@ -9,7 +9,6 @@ import (
 	"unicode"
 
 	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 	"golang.org/x/net/html"
@@ -86,62 +85,6 @@ func junk(n *html.Node) bool {
 		}
 	}
 	return false
-}
-
-// steadyLink is a hyperlink that ignores mouse-over. The stock widget underlines
-// and re-measures its text on hover, which under the reader's scaled theme made
-// the text jump size and disturbed the line spacing. Here hover does nothing;
-// tapping still opens the URL (inherited from widget.Hyperlink).
-type steadyLink struct {
-	widget.Hyperlink
-}
-
-func (s *steadyLink) MouseIn(*desktop.MouseEvent)    {}
-func (s *steadyLink) MouseMoved(*desktop.MouseEvent) {}
-func (s *steadyLink) MouseOut()                      {}
-
-// linkSegment renders a link with steadyLink in place of Fyne's hyperlink
-// widget. It mirrors widget.HyperlinkSegment's visual (same widget, same padding
-// cancellation) so inline links look unchanged — only hover is inert.
-type linkSegment struct {
-	widget.HyperlinkSegment
-}
-
-func (l *linkSegment) Visual() fyne.CanvasObject {
-	link := &steadyLink{}
-	link.Text = l.Text
-	link.URL = l.URL
-	link.Alignment = l.Alignment
-	link.TextStyle = l.TextStyle
-	link.SizeName = l.SizeName
-	link.OnTapped = l.OnTapped
-	link.ExtendBaseWidget(link)
-	return &fyne.Container{Layout: unpadLayout{parent: link}, Objects: []fyne.CanvasObject{link}}
-}
-
-func (l *linkSegment) Update(o fyne.CanvasObject) {
-	link := o.(*fyne.Container).Objects[0].(*steadyLink)
-	link.URL = l.URL
-	link.Alignment = l.Alignment
-	link.SizeName = l.SizeName
-	link.TextStyle = l.TextStyle
-	link.OnTapped = l.OnTapped
-	link.Refresh()
-}
-
-// unpadLayout cancels a text widget's inner padding so inline link text lines up
-// with the surrounding rich text (mirrors Fyne's own unpadTextWidgetLayout).
-type unpadLayout struct{ parent fyne.Widget }
-
-func (u unpadLayout) Layout(o []fyne.CanvasObject, s fyne.Size) {
-	pad := theme.SizeForWidget(theme.SizeNameInnerPadding, u.parent)
-	o[0].Move(fyne.NewPos(-pad, -pad))
-	o[0].Resize(s.Add(fyne.NewSize(pad*2, pad*2)))
-}
-
-func (u unpadLayout) MinSize(o []fyne.CanvasObject) fyne.Size {
-	pad := theme.SizeForWidget(theme.SizeNameInnerPadding, u.parent)
-	return o[0].MinSize().Subtract(fyne.NewSize(pad*2, pad*2))
 }
 
 // ImageFunc resolves an <img> to a local URI the RichText can show now, or nil
@@ -302,7 +245,11 @@ func (c *conv) text(s string) {
 		}
 	}
 	if c.link != nil {
-		c.inline = append(c.inline, &linkSegment{widget.HyperlinkSegment{Text: s, URL: c.link, TextStyle: c.style().TextStyle}})
+		// Use the stock *widget.HyperlinkSegment: RichText only word-wraps
+		// *TextSegment and *HyperlinkSegment, so a link in this concrete type
+		// breaks across lines instead of running off the page. A custom
+		// wrapper type would render as one atomic inline object that never wraps.
+		c.inline = append(c.inline, &widget.HyperlinkSegment{Text: s, URL: c.link, TextStyle: c.style().TextStyle})
 		return
 	}
 	st := c.style()
