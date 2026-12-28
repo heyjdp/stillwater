@@ -1,8 +1,9 @@
 # CLAUDE.md: Stillwater, a calm desktop feed reader (Go + Fyne)
 
-You are picking this project up on a MacBook to build, run and polish it. The code was written
-and tested headlessly on Linux; it has **never been run against real feeds or on macOS**. Your first
-job is to build it, run it, and fix whatever real-world use turns up.
+This is Stillwater, a calm desktop feed reader you are here to run and polish. It builds and
+`make check` passes on both macOS and Linux (see "Set up and build" and "Verified so far" below),
+but it has **not yet been run against the owner's real feeds** — the standing job is to find and
+fix the parsing, icon and layout issues that only real-world use turns up.
 
 ## Product spec (from the owner; keep to it)
 - The app is **Stillwater**: a calm feed reader. Keep the UI quiet: no badges with counts, no
@@ -106,8 +107,8 @@ Regenerate screenshots headlessly: `make screenshots` (runs `SHOTS_DIR=$PWD/out 
   `setBrowserHeaders` sends a **desktop-browser `User-Agent`** plus `Accept`/`Accept-Language` (consts in
   fetch.go), because Cloudflare-fronted publishers 403 a bot-named UA. Some (The Atlantic) block non-browser
   clients by TLS fingerprint regardless of headers — see the Atlantic note in "Not yet done". `FetchCond`
-  does conditional GET (If-None-Match / If-Modified-Since → 304); it is the only feed-download entry point
-  (the old unconditional `Fetch` shim was deleted — it had no callers; pass `"", ""` for an unconditional GET).
+  does conditional GET (If-None-Match / If-Modified-Since → 304) and is the only feed-download entry point;
+  pass `"", ""` for an unconditional GET.
   Keep no personal data in headers.
 - `internal/cache/`: the **icon/image cache module** — `*cache.Cache` (`New`, `ImagePath`, `PutImage`,
   `PutIconPNG`, `PutIconSVG`, `Placeholder`). The one home for the on-disk layout (`icons/`, `images/`
@@ -202,13 +203,14 @@ Regenerate screenshots headlessly: `make screenshots` (runs `SHOTS_DIR=$PWD/out 
   reader (`showGrid`) cancels in-flight loads via `App.readerCancel`, which cancels the context passed to
   `reader.Stream`. Keep the per-image download off the main thread and the segment mutation + refresh
   inside `fyne.Do`.
-- **Reader links don't react to hover.** `<a>` is rendered with htmlrt's `linkSegment`/`steadyLink` (a
-  `widget.Hyperlink` whose `MouseIn/MouseMoved/MouseOut` are no-ops) instead of `widget.HyperlinkSegment`,
-  because the stock widget underlined and re-measured its text on hover — under the reader's scaled theme
-  that changed the text size and disturbed line spacing. Tapping still opens the URL. `linkSegment` embeds
-  `widget.HyperlinkSegment` and reuses the same padding-cancelling layout (`unpadLayout`), so single-line
-  links look identical; it is not a `*widget.HyperlinkSegment`, so RichText treats it as an atomic inline
-  segment (a link that would wrap across lines is not split — fine for the short links in article prose).
+- **Reader links wrap across lines.** `<a>` is rendered as a stock `*widget.HyperlinkSegment` (htmlrt.go).
+  This concrete type matters: Fyne's RichText word-wraps only `*TextSegment` and `*HyperlinkSegment` (it
+  splits them in `updateRowBounds`), so a long link breaks across lines instead of running off the side of
+  the reader column. Any custom wrapper type is rendered as one atomic inline object that never wraps — the
+  earlier `linkSegment`/`steadyLink` workaround did exactly that and had to be dropped. (That workaround
+  existed to stop the hyperlink re-measuring its text on hover under the reader's scaled theme; in Fyne
+  v2.8.5 hover only toggles a 1px underline overlay — `MouseMoved` calls `BaseWidget.Refresh()`, not
+  `syncSegments`, so it no longer re-measures — so the stock widget is safe here.) Tapping opens the URL.
 - **Reader header alignment:** the site favicon and site name are each wrapped in `container.NewCenter` in an
   `HBox` so they sit on the same vertical centre line (HBox stretches children to the row height).
 - **GridWrap** sizes every cell from the template's MinSize; the card template (in `grid.go`'s `newGrid`)
@@ -256,7 +258,7 @@ Regenerate screenshots headlessly: `make screenshots` (runs `SHOTS_DIR=$PWD/out 
 - `make check` is green: `go vet`, `golangci-lint run` (0 issues), `go mod tidy -diff`/`verify`,
   `go test -race -shuffle=on`, `govulncheck` (no vulnerabilities), and the release-notes script test.
 - The end-to-end test discovers six fake sites, fetches Apple touch icons and a favicon.ico, checks rail
-  order, 180-word excerpts, and that the reader drops scripts, nav, hidden elements and footers.
+  order, 80-word excerpts (`fetch.ExcerptWords`), and that the reader drops scripts, nav, hidden elements and footers.
 - Screenshots of the grid, reader, single-feed view, add dialog and dark mode are in out/ (`make screenshots`).
 
 ## Done since the handoff
