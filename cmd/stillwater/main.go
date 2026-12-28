@@ -83,6 +83,7 @@ func run() error {
 	w := a.NewWindow("Stillwater")
 	u := ui.New(w, s, fetch.New(filepath.Join(cache, "stillwater")))
 	u.Feeds = feeds
+	u.Version = version
 	w.SetContent(u.Content())
 	u.RestoreWindowSize(1280, 820) // last-used size, or this default on first launch
 	u.Start(a)
